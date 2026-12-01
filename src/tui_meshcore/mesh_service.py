@@ -426,6 +426,7 @@ class MeshService:
             bandwidth=rp.get("bandwidth", 62500),
             coding_rate=rp.get("coding_rate", 8),
             preamble_length=rp.get("preamble_length", 17),
+            sync_word=rp.get("sync_word", 0x3444),
             use_dio3_tcxo=sp.get("use_dio3_tcxo", False),
             use_dio2_rf=sp.get("use_dio2_rf", False),
         )

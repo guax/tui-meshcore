@@ -16,8 +16,12 @@ A terminal-based chat client for **meshcore** LoRa mesh networks, built with [Te
 ## Quick Start
 
 ```bash
-# Install
+# Install (UI only — uses the Mock Radio)
 pip install -e .
+
+# Install with real SX1262 radio support (pulls pymc_core[hardware]:
+# python-periphery, spidev, pyserial)
+pip install -e '.[radio]'
 
 # Run
 tui-meshcore
@@ -74,6 +78,14 @@ sx1262:
 channels:
   - name: Public
 ```
+
+## Troubleshooting
+
+- **"python-periphery library is required for GPIO management"** — install the
+  radio extras (`pip install -e '.[radio]'`). If you use a distro-packaged
+  `python3-periphery`, make sure it is visible to the same Python/venv that
+  runs `tui-meshcore`.
+- Logs are written to `~/.config/tui-meshcore/tui-meshcore.log`.
 
 ## License
 

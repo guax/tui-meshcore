@@ -7,7 +7,7 @@ import logging
 import random
 import struct
 import time
-from typing import Optional
+from typing import Callable, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +28,7 @@ class MockRadio:
         self._rx_queue: asyncio.Queue[bytes] = asyncio.Queue()
         self._running = False
         self._traffic_task: Optional[asyncio.Task[None]] = None
+        self._rx_callback: Optional[Callable[[bytes], None]] = None
 
     # --- LoRaRadio interface -----------------------------------------------
 
@@ -49,6 +50,16 @@ class MockRadio:
         self._last_rssi = random.randint(-120, -40)
         self._last_snr = round(random.uniform(-5, 15), 1)
         return data
+
+    def set_rx_callback(self, callback: Callable[[bytes], None]) -> None:
+        """Register the callback pyMC_core's Dispatcher uses to receive packets."""
+        self._rx_callback = callback
+
+    def _deliver(self, data: bytes) -> None:
+        if self._rx_callback is not None:
+            self._rx_callback(data)
+        else:
+            self._deliver(data)
 
     def sleep(self) -> None:
         logger.info("[MockRadio] Sleeping")
@@ -78,7 +89,7 @@ class MockRadio:
                 await asyncio.sleep(self._traffic_interval)
                 fake = self._build_fake_packet()
                 if fake:
-                    await self._rx_queue.put(fake)
+                    self._deliver(fake)
         except asyncio.CancelledError:
             pass
 
@@ -91,4 +102,4 @@ class MockRadio:
 
     def inject_rx(self, data: bytes) -> None:
         """Manually inject a packet into the receive queue (for testing)."""
-        self._rx_queue.put_nowait(data)
+        self._deliver(data)
